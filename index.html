@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investiții">
+<title>Calculator investiții</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#09090d;--card:#17171e;--card2:#202029;--line:#30303a;
+  --text:#fff;--muted:#9c9ca8;--blue:#0a84ff;--green:#30d158;
+  --orange:#ff9f0a;--red:#ff453a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(circle at top,#171725 0,#09090d 42%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
+  padding:max(24px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+}
+.app{max-width:680px;margin:auto}
+.hero{padding:8px 4px 18px}
+.eyebrow{font-size:13px;color:#7eb8ff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-size:34px;line-height:1.08;margin:8px 0}
+.hero p{margin:0;color:var(--muted)}
+.card{
+  background:rgba(23,23,30,.94);border:1px solid var(--line);
+  border-radius:24px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px);margin-bottom:14px
+}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px 2px}
+.inputWrap{position:relative}
+.inputWrap input{
+  width:100%;border:1px solid #383844;background:#23232c;color:#fff;
+  border-radius:15px;padding:15px 52px 15px 15px;font-size:21px;font-weight:650;outline:none
+}
+.inputWrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,132,255,.16)}
+.suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#8f8f9c;font-weight:700}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--card2);border:1px solid #30303a;border-radius:17px;padding:14px}
+.metric.wide{grid-column:1/-1;background:linear-gradient(135deg,rgba(48,209,88,.18),rgba(10,132,255,.16));border-color:rgba(48,209,88,.35)}
+.metric .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+.metric .value{font-size:20px;font-weight:800;word-break:break-word}
+.wide .value{font-size:28px}.positive{color:#74e992}
+.sectionTitle{font-size:18px;margin:0 0 14px}
+.chartBox{height:230px;position:relative}.chartBox canvas{width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.blue{background:#0a84ff}.dot.green{background:#30d158}
+.compare{display:grid;gap:9px}
+.compareRow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;background:#202029;border-radius:14px;padding:11px 12px}
+.compareRate{font-weight:800}.bar{height:8px;background:#30303a;border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#0a84ff,#30d158);border-radius:99px}
+.compareValue{font-weight:750;font-size:14px}
+.goalRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.segmented{display:flex;background:#202029;border-radius:14px;padding:4px;gap:4px;margin-top:10px}
+.segmented button{flex:1;border:0;border-radius:10px;padding:10px 8px;background:transparent;color:#b5b5bd;font-weight:700}
+.segmented button.active{background:#34343e;color:#fff}
+.small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.install{background:#202029;border:1px solid #30303a;border-radius:16px;padding:14px;color:#d8d8df;font-size:14px;line-height:1.45}
+.footer{text-align:center;color:#656572;font-size:12px;padding:8px 0 24px}
+@media(min-width:560px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .results{grid-template-columns:repeat(3,1fr)}
+  .metric.wide{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="hero">
+    <div class="eyebrow">Plan financiar</div>
+    <h1>Calculator investiții</h1>
+    <p>Simulează depuneri lunare, randament compus, inflație și ținte financiare.</p>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <div class="field">
+        <label for="monthly">Investiție lunară</label>
+        <div class="inputWrap"><input id="monthly" type="number" inputmode="decimal" min="0" step="50" value="500"><span class="suffix">lei</span></div>
+      </div>
+      <div class="field">
+        <label for="annual">Randament anual</label>
+        <div class="inputWrap"><input id="annual" type="number" inputmode="decimal" step="0.1" value="10"><span class="suffix">%</span></div>
+      </div>
+      <div class="field">
+        <label for="years">Perioadă</label>
+        <div class="inputWrap"><input id="years" type="number" inputmode="decimal" min="0" step="1" value="5"><span class="suffix">ani</span></div>
+      </div>
+    </div>
+
+    <div class="segmented">
+      <button id="endMode" class="active" type="button">Depunere la sfârșit</button>
+      <button id="startMode" type="button">Depunere la început</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="results">
+      <div class="metric"><div class="label">Total investit</div><div class="value" id="invested">—</div></div>
+      <div class="metric"><div class="label">Profit estimat</div><div class="value positive" id="profit">—</div></div>
+      <div class="metric wide"><div class="label">Valoare finală</div><div class="value" id="final">—</div></div>
+    </div>
+    <div class="small" id="summary"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="sectionTitle">Evoluția portofoliului</h2>
+    <div class="chartBox"><canvas id="chart"></canvas></div>
+    <div class="legend">
+      <span><i class="dot blue"></i>Bani depuși</span>
+      <span><i class="dot green"></i>Valoare portofoliu</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sectionTitle">Comparație randamente</h2>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="sectionTitle">Inflație</h2>
+    <div class="goalRow">
+      <div class="field">
+        <label for="inflation">Inflație anuală estimată</label>
+        <div class="inputWrap"><input id="inflation" type="number" inputmode="decimal" step="0.1" value="3"><span class="suffix">%</span></div>
+      </div>
+      <div class="metric">
+        <div class="label">Valoare reală în banii de azi</div>
+        <div class="value" id="realValue">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sectionTitle">Țintă financiară</h2>
+    <div class="goalRow">
+      <div class="field">
+        <label for="goal">Ținta dorită</label>
+        <div class="inputWrap"><input id="goal" type="number" inputmode="decimal" min="0" step="10000" value="100000"><span class="suffix">lei</span></div>
+      </div>
+      <div class="metric">
+        <div class="label">Timp estimat</div>
+        <div class="value" id="goalTime">—</div>
+      </div>
+    </div>
+    <div class="small">Estimarea folosește investiția lunară și randamentul introduse mai sus.</div>
+  </section>
+
+  <section class="install">
+    Pe iPhone: deschide pagina în Safari, apasă <b>Partajează</b>, apoi <b>Adaugă pe ecranul principal</b>.
+  </section>
+
+  <div class="footer">Estimare matematică, nu garanție de randament.</div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const monthly = $('monthly'), annual = $('annual'), years = $('years'),
+        inflation = $('inflation'), goal = $('goal'),
+        endMode = $('endMode'), startMode = $('startMode'),
+        ctx = $('chart').getContext('2d');
+
+  let paymentAtStart = false;
+
+  const fmt = n => new Intl.NumberFormat('ro-RO', {
+    maximumFractionDigits: 0
+  }).format(Math.round(n)) + ' lei';
+
+  function fv(pmt, rate, months, atStart = false) {
+    const r = rate / 100 / 12;
+    let value = r === 0 ? pmt * months : pmt * ((Math.pow(1 + r, months) - 1) / r);
+    if (atStart && months > 0) value *= (1 + r);
+    return value;
+  }
+
+  function calcGoal(pmt, rate, target, atStart = false) {
+    if (target <= 0) return 0;
+    if (pmt <= 0) return Infinity;
+    const r = rate / 100 / 12;
+    const effectivePmt = atStart ? pmt * (1 + r) : pmt;
+    if (r === 0) return target / effectivePmt;
+    return Math.log(1 + target * r / effectivePmt) / Math.log(1 + r);
+  }
+
+  function draw(labels, invested, values) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = ctx.canvas.clientWidth, h = ctx.canvas.clientHeight;
+    ctx.canvas.width = w * dpr;
+    ctx.canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = {l:42,r:12,t:16,b:28};
+    const max = Math.max(...values, 1);
+    const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+
+    ctx.strokeStyle = '#30303a';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#8f8f9c';
+    ctx.font = '11px -apple-system';
+
+    for (let i = 0; i < 4; i++) {
+      const y = pad.t + ch * i / 3;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(w - pad.r, y);
+      ctx.stroke();
+      ctx.fillText(Math.round(max * (1 - i / 3) / 1000) + 'k', 4, y + 4);
+    }
+
+    const line = (arr, color) => {
+      ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = pad.l + (arr.length === 1 ? cw/2 : cw * i / (arr.length - 1));
+        const y = pad.t + ch - (v / max) * ch;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+
+    line(invested, '#0a84ff');
+    line(values, '#30d158');
+
+    ctx.fillStyle = '#8f8f9c';
+    const every = Math.max(1, Math.ceil(labels.length / 5));
+    labels.forEach((v, i) => {
+      if (i % every === 0 || i === labels.length - 1) {
+        const x = pad.l + (labels.length === 1 ? cw/2 : cw * i / (labels.length - 1));
+        ctx.fillText(v, x - 8, h - 8);
+      }
+    });
+  }
+
+  function update() {
+    const p = Math.max(0, Number(monthly.value) || 0);
+    const rate = Number(annual.value) || 0;
+    const y = Math.max(0, Number(years.value) || 0);
+    const months = y * 12;
+    const invested = p * months;
+    const total = fv(p, rate, months, paymentAtStart);
+    const profit = total - invested;
+
+    $('invested').textContent = fmt(invested);
+    $('profit').textContent = fmt(profit);
+    $('final').textContent = fmt(total);
+    $('summary').textContent = `În ${y} ani, depui ${fmt(invested)} și câștigul estimat este ${fmt(profit)}.`;
+
+    const labels = [], dep = [], vals = [];
+    for (let i = 0; i <= Math.floor(y); i++) {
+      labels.push(i + 'a');
+      dep.push(p * i * 12);
+      vals.push(fv(p, rate, i * 12, paymentAtStart));
+    }
+    if (y % 1 !== 0 || labels.length === 1) {
+      labels.push(y + 'a');
+      dep.push(invested);
+      vals.push(total);
+    }
+    draw(labels, dep, vals);
+
+    const rates = [6, 8, 10, 12, 15, 20];
+    const mx = Math.max(...rates.map(r => fv(p, r, months, paymentAtStart)), 1);
+    $('compare').innerHTML = rates.map(r => {
+      const v = fv(p, r, months, paymentAtStart);
+      return `<div class="compareRow">
+        <div class="compareRate">${r}%</div>
+        <div class="bar"><span style="width:${v/mx*100}%"></span></div>
+        <div class="compareValue">${fmt(v)}</div>
+      </div>`;
+    }).join('');
+
+    const infl = Math.max(-99.9, Number(inflation.value) || 0);
+    const real = total / Math.pow(1 + infl/100, y);
+    $('realValue').textContent = fmt(real);
+
+    const gm = calcGoal(p, rate, Math.max(0, Number(goal.value) || 0), paymentAtStart);
+    $('goalTime').textContent = !isFinite(gm) ? '—' : gm < 12 ? Math.ceil(gm) + ' luni' : (gm/12).toFixed(1).replace('.', ',') + ' ani';
+  }
+
+  endMode.addEventListener('click', () => {
+    paymentAtStart = false;
+    endMode.classList.add('active');
+    startMode.classList.remove('active');
+    update();
+  });
+
+  startMode.addEventListener('click', () => {
+    paymentAtStart = true;
+    startMode.classList.add('active');
+    endMode.classList.remove('active');
+    update();
+  });
+
+  [monthly, annual, years, inflation, goal].forEach(el => el.addEventListener('input', update));
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
